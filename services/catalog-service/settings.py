@@ -73,3 +73,7 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SERVICE_TOKEN = os.environ.get("SERVICE_TOKEN", "dev-service-token")
 
+
+ALLOWED_HOSTS += ["certifpro.site", "www.certifpro.site"]
+CSRF_TRUSTED_ORIGINS = ["https://certifpro.site", "https://www.certifpro.site"]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

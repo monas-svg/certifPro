@@ -8,10 +8,10 @@ class CompetenceSerializer(serializers.ModelSerializer):
     class Meta: model = Competence; fields = ["id","libelle","ordre"]
 
 class PublicRessourceSerializer(serializers.ModelSerializer):
-    class Meta: model = Ressource; fields = ["id","titre","organisme","type","ordre"]
+    class Meta: model = Ressource; fields = ["id","titre","type","ordre"]
 
 class InternalRessourceSerializer(serializers.ModelSerializer):
-    class Meta: model = Ressource; fields = ["id","titre","organisme","type","url","ordre"]
+    class Meta: model = Ressource; fields = ["id","titre","type","url","ordre"]
 
 class MetierListSerializer(serializers.ModelSerializer):
     class Meta:

@@ -54,3 +54,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CATALOG_URL = os.environ.get("CATALOG_URL","http://catalog-service:8001")
 ORDER_URL = os.environ.get("ORDER_URL","http://order-service:8002")
 PAYMENT_URL = os.environ.get("PAYMENT_URL","http://payment-service:8003")
+
+# HTTPS derrière Caddy et nginx
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://certifpro.site,https://www.certifpro.site",
+    ).split(",") if o.strip()
+]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

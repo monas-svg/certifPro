@@ -54,53 +54,16 @@
                 </div>
 
                 <div class="soft-panel p-5 md:p-6">
-                    <div class="mb-4 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-2xl text-secondary">payments</span>
-                            <h2 class="text-xl font-extrabold text-text-primary">Moyen de paiement</h2>
-                        </div>
-                        <span class="text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">Instant Push</span>
+                    <div class="mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-2xl text-secondary">lock</span>
+                        <h2 class="text-xl font-extrabold text-text-primary">Paiement sécurisé</h2>
                     </div>
-
-                    <div class="space-y-3">
-                        <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-surface-slate p-3 transition hover:bg-surface-container-low">
-                            <div class="flex items-center gap-3">
-                                <input type="radio" name="operateur" value="mtn" required checked class="h-4 w-4 accent-secondary-container" />
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-momo-mtn text-[11px] font-black text-text-primary">MoMo</div>
-                                <div>
-                                    <div class="font-bold text-text-primary">MTN Mobile Money</div>
-                                    <div class="text-xs text-text-muted">Prompt automatique Push USSD</div>
-                                </div>
-                            </div>
-                            <span class="material-symbols-outlined text-xl text-text-muted">check_circle</span>
-                        </label>
-
-                        <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-surface-slate p-3 transition hover:bg-surface-container-low">
-                            <div class="flex items-center gap-3">
-                                <input type="radio" name="operateur" value="orange" required class="h-4 w-4 accent-secondary-container" />
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-om-orange text-[11px] font-black text-white">OM</div>
-                                <div>
-                                    <div class="font-bold text-text-primary">Orange Money</div>
-                                    <div class="text-xs text-text-muted">Validation via notification</div>
-                                </div>
-                            </div>
-                            <span class="material-symbols-outlined text-xl text-text-muted">radio_button_unchecked</span>
-                        </label>
-
-                        <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-surface-slate p-3 transition hover:bg-surface-container-low">
-                            <div class="flex items-center gap-3">
-                                <input type="radio" name="operateur" value="wave" required class="h-4 w-4 accent-secondary-container" />
-                                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-wave-blue text-lg text-white">
-                                    <span class="material-symbols-outlined text-2xl">water_drop</span>
-                                </div>
-                                <div>
-                                    <div class="font-bold text-text-primary">Wave</div>
-                                    <div class="text-xs text-text-muted">Débit instantané via app</div>
-                                </div>
-                            </div>
-                            <span class="material-symbols-outlined text-xl text-text-muted">radio_button_unchecked</span>
-                        </label>
-                    </div>
+                    <p class="text-sm text-text-muted">Vous choisirez votre moyen de paiement sur la page sécurisée de notre partenaire KPay, à l'étape suivante.</p>
+                    <ul class="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-text-primary">
+                        <li class="rounded-full bg-surface-slate px-3 py-1.5">MTN Mobile Money</li>
+                        <li class="rounded-full bg-surface-slate px-3 py-1.5">Orange Money</li>
+                        <li class="rounded-full bg-surface-slate px-3 py-1.5">Carte Visa / Mastercard</li>
+                    </ul>
                 </div>
 
                 <div class="soft-panel p-5">
@@ -146,7 +109,6 @@
                 {% for r in metier.ressources|slice:':3' %}
                     <div class="rounded-xl bg-surface-slate p-3 text-sm text-text-primary">
                         <div class="font-bold">{{ r.titre }}</div>
-                        <div class="mt-1 text-xs text-text-muted">{{ r.organisme }}</div>
                     </div>
                 {% endfor %}
             </div>

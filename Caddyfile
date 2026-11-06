@@ -1,0 +1,3 @@
+certifpro.site, www.certifpro.site {
+    reverse_proxy gateway:80
+}

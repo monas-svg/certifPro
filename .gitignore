@@ -8,3 +8,5 @@ venv/
 pgdata/
 *.bak
 docker-compose.yml.bak
+.env.kpay
+.env.sebpay

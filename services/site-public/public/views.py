@@ -1,9 +1,9 @@
+from urllib.parse import quote
+
 import requests
 from django.conf import settings
 from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect, render
-
-ALLOWED_OPERATORS = {"mtn", "orange", "wave"}
 
 
 def _request_json(method, url, *, json_data=None, params=None):
@@ -32,14 +32,11 @@ def _validate_customer_data(post_data):
     nom = (post_data.get("nom") or "").strip()
     prenom = (post_data.get("prenom") or "").strip()
     email = (post_data.get("email") or "").strip()
-    operateur = (post_data.get("operateur") or "").strip().lower()
 
-    if not (nom and prenom and email and operateur):
-        return None
-    if operateur not in ALLOWED_OPERATORS:
+    if not (nom and prenom and email and "@" in email):
         return None
 
-    return {"nom": nom, "prenom": prenom, "email": email, "operateur": operateur}
+    return {"nom": nom, "prenom": prenom, "email": email}
 
 
 def index(request):
@@ -72,7 +69,6 @@ def payer(request, slug):
                 "prenom": customer["prenom"],
                 "email": customer["email"],
                 "metier_slug": slug,
-                "operateur": customer["operateur"],
             },
         )
         paiement = _request_json(
@@ -80,9 +76,9 @@ def payer(request, slug):
             f"{settings.PAYMENT_URL}/api/payments/initiate/",
             json_data={
                 "commande_ref": commande["reference"],
-                "operateur": customer["operateur"],
                 "montant_xaf": commande["montant_xaf"],
                 "email": customer["email"],
+                "metier_slug": slug,
             },
         )
     except RuntimeError:
@@ -91,8 +87,16 @@ def payer(request, slug):
     return redirect(paiement["checkout_url"])
 
 
-def succes(request):
-    return render(request, "succes.html", {"reference": request.GET.get("ref", "")})
+def succes(request, ref=None):
+    reference = (ref or request.GET.get("ref", "")).strip()
+    statut = ""
+    if reference:
+        try:
+            data = _request_json("GET", f"{settings.PAYMENT_URL}/api/payments/{quote(reference, safe='')}/")
+            statut = data.get("statut", "")
+        except RuntimeError:
+            statut = ""
+    return render(request, "succes.html", {"reference": reference, "statut": statut})
 
 
 def mock_pay(request, tx):

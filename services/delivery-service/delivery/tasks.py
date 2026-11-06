@@ -16,7 +16,7 @@ def _fetch_ressources(slug):
     r.raise_for_status(); return r.json()
 
 def _build_body(order, ressources):
-    lignes = [f"- [{r['type']}] {r['titre']} ({r['organisme']})\n  {r['url']}"
+    lignes = [f"- [{r['type']}] {r['titre']}\n  {r['url']}"
               for r in ressources["ressources"]]
     return (f"Bonjour {order['client']['prenom']},\n\n"
             f"Merci pour votre achat du pack « {ressources['metier']['nom']} ».\n"

@@ -75,6 +75,10 @@ services:
   payment-service:
     build: ./services/payment-service
     restart: unless-stopped
+    env_file:
+      - .env.kpay
+      - .env.sebpay
+      - .env.sebpay
     ports: ["8023:8003"]
     environment:
       DEBUG: ${DEBUG:-True}

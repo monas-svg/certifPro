@@ -1,2 +1,7 @@
 from django.urls import path, include
-urlpatterns = [path("", include("public.urls"))]
+from langswitch import set_lang
+
+urlpatterns = [
+    path("lang/<str:code>/", set_lang),
+    path("", include("public.urls")),
+]

@@ -1,7 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ lang }}">
+{% load static %}
 <head>
     <meta charset="utf-8" />
+    <link rel="icon" href="{% static 'favicon.ico' %}" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'icon-512.png' %}" />
+    <link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}" />
+    <meta name="theme-color" content="#0B2547" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>{% block title %}Certifpro{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -117,24 +122,69 @@
         .brand-accent {
             color: var(--accent);
         }
+
+        /* --- UI dynamique --- */
+        .slider { position: relative; overflow: hidden; border-radius: 30px; border: 1px solid #dde7f0; background: #fff; }
+        .slider-track { display: flex; transition: transform .7s cubic-bezier(.22,.61,.36,1); will-change: transform; }
+        .slide { flex: 0 0 100%; min-width: 0; }
+        .slider-dot { height: 8px; width: 8px; border-radius: 9999px; border: 0; padding: 0; cursor: pointer; background: rgba(11,37,71,.25); transition: width .3s ease, background .3s ease; }
+        .slider-dot.is-active { width: 28px; background: #1BA7E5; }
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.is-visible { opacity: 1; transform: none; }
+        .pack-card { height: 100%; transition: transform .25s ease, box-shadow .25s ease; }
+        .pack-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(11,37,71,.10); }
+        .marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+        .marquee-track { display: flex; width: max-content; animation: marquee 95s linear infinite; }
+        .marquee:hover .marquee-track { animation-play-state: paused; }
+        @keyframes marquee { to { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) {
+            .marquee-track { animation: none; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .slider-track { transition: none; }
+        }
+        /* slider responsive */
+        .slider { touch-action: pan-y; }
+        .slide { display: flex; align-items: center; }
+        .slide > div { width: 100%; }
+        @media (max-width: 640px) {
+            .slider { border-radius: 22px; }
+            .slider-dot.is-active { width: 22px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
     </style>
 </head>
 <body class="min-h-screen bg-[#f4f5f1] text-text-primary">
     <header class="border-b border-[#dfe5eb] bg-white">
         <div class="page-shell flex items-center justify-between gap-4 py-4">
             <a href="/" class="flex items-center gap-2 text-xl font-extrabold tracking-tight no-underline md:text-2xl">
-                <span class="brand-mark">Certif</span><span class="brand-accent">pro</span>
+                <picture>
+                    <source srcset="{% static 'logo.webp' %}" type="image/webp" />
+                    <img src="{% static 'logo.png' %}" alt="Certifpro : formations métiers, certifications, évolution" width="900" height="330" class="h-11 w-auto md:h-14" fetchpriority="high" decoding="async" />
+                </picture>
             </a>
             <nav class="hidden items-center gap-6 text-sm font-semibold md:flex">
-                <a href="/" class="text-text-primary no-underline hover:text-secondary">Accueil</a>
-                <a href="/renvoyer/" class="text-text-primary no-underline hover:text-secondary">Renvoyer mes liens</a>
-                <a href="/a-propos/" class="text-text-primary no-underline hover:text-secondary">À propos</a>
-                <a href="/contact/" class="text-text-primary no-underline hover:text-secondary">Contact</a>
+                <a href="/" class="text-text-primary no-underline hover:text-secondary">{{ t.nav_home }}</a>
+                <a href="/renvoyer/" class="text-text-primary no-underline hover:text-secondary">{{ t.nav_resend }}</a>
+                <a href="/a-propos/" class="text-text-primary no-underline hover:text-secondary">{{ t.nav_about }}</a>
+                <a href="/partenaires/" class="text-text-primary no-underline hover:text-secondary">{{ t.nav_partners }}</a>
+                <a href="/contact/" class="text-text-primary no-underline hover:text-secondary">{{ t.nav_contact }}</a>
             </nav>
+            <div class="flex items-center gap-2">
+            <details class="relative" id="lang-menu">
+                <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-[#d7e2ec] bg-[#f3f8fd] text-primary hover:border-secondary hover:text-secondary [&::-webkit-details-marker]:hidden" aria-label="{{ t.language }}" title="{{ t.language }}">
+                    <span class="material-symbols-outlined text-xl">language</span>
+                </summary>
+                <ul class="absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border border-[#dfe5eb] bg-white py-1 shadow-soft">
+                    {% for code, label in languages %}
+                    <li><a href="/lang/{{ code }}/" class="flex items-center justify-between px-4 py-2 text-sm font-semibold no-underline hover:bg-surface-container-low {% if code == lang %}text-secondary{% else %}text-text-primary{% endif %}">{{ label }}{% if code == lang %}<span class="material-symbols-outlined text-base">check</span>{% endif %}</a></li>
+                    {% endfor %}
+                </ul>
+            </details>
             <a href="/renvoyer/" class="inline-flex items-center gap-2 rounded-full border border-[#d7e2ec] bg-[#f3f8fd] px-3 py-2 text-sm font-semibold text-primary no-underline hover:border-secondary hover:text-secondary md:px-4">
                 <span class="material-symbols-outlined text-base">refresh</span>
-                Renvoyer mes liens
+                {{ t.nav_resend }}
             </a>
+            </div>
         </div>
     </header>
 
@@ -142,27 +192,147 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="border-t border-[#dfe5eb] bg-white py-2.5">
-        <div class="page-shell flex flex-col items-center justify-center gap-1.5 md:flex-row md:gap-4">
-            <div class="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-text-primary">
-                <span class="brand-mark text-[10px] md:text-xs">Certif</span><span class="brand-accent text-[10px] md:text-xs">pro</span>
+    <footer class="mt-8">
+        {% include "partners_strip.html" %}
+        <div class="bg-primary text-white">
+            <div class="page-shell grid gap-10 !pb-8 !pt-12 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="space-y-4">
+                    <a href="/" class="inline-flex rounded-xl bg-white px-3 py-2 no-underline">
+                        <picture>
+                            <source srcset="{% static 'logo.webp' %}" type="image/webp" />
+                            <img src="{% static 'logo.png' %}" alt="Certifpro" width="900" height="330" class="h-10 w-auto" loading="lazy" decoding="async" />
+                        </picture>
+                    </a>
+                    <p class="max-w-xs text-sm leading-relaxed text-white/70">{{ t.footer_tagline }}</p>
+                </div>
+                <div>
+                    <h3 class="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-white">{{ t.footer_nav }}</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="/" class="text-white/70 no-underline hover:text-white">{{ t.nav_home }}</a></li>
+                        <li><a href="/partenaires/" class="text-white/70 no-underline hover:text-white">{{ t.nav_partners }}</a></li>
+                        <li><a href="/renvoyer/" class="text-white/70 no-underline hover:text-white">{{ t.nav_resend }}</a></li>
+                        <li><a href="/a-propos/" class="text-white/70 no-underline hover:text-white">{{ t.nav_about }}</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-white">{{ t.footer_legal }}</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="/politique-de-confidentialite/" class="text-white/70 no-underline hover:text-white">{{ t.footer_privacy }}</a></li>
+                        <li><a href="/conditions-utilisation/" class="text-white/70 no-underline hover:text-white">{{ t.footer_terms }}</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-white">{{ t.footer_contact }}</h3>
+                    <p class="text-sm leading-relaxed text-white/70">{{ t.footer_contact_text }}</p>
+                    <a href="/contact/" class="inline-flex items-center gap-2 rounded-full bg-secondary-container px-4 py-2 text-sm font-bold text-primary no-underline transition hover:bg-white">
+                        <span class="material-symbols-outlined text-base">mail</span>{{ t.footer_contact_cta }}
+                    </a>
+                    {% include "whatsapp_button.html" with cls="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold text-white no-underline transition hover:bg-[#1ebe5b]" %}
+                    <div>
+                        <div class="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-white/50">{{ t.footer_pay }}</div>
+                        <div class="flex flex-wrap gap-2">
+                            {% include "payment_badges.html" with cls="h-7 w-auto rounded-md" %}
+                        </div>
+                    </div>
+                </div>
             </div>
-
-            <nav class="flex items-center gap-2 text-[7.5px] font-semibold tracking-[0.08em] uppercase text-text-primary/80">
-                <a href="/politique-de-confidentialite/" class="no-underline text-text-primary/80 hover:text-secondary">Confidentialité</a>
-                <span class="text-text-primary/50">•</span>
-                <a href="/conditions-utilisation/" class="no-underline text-text-primary/80 hover:text-secondary">Conditions d’utilisation</a>
-                <span class="text-text-primary/50">•</span>
-                <a href="/a-propos/" class="no-underline text-text-primary/80 hover:text-secondary">À propos</a>
-                <span class="text-text-primary/50">•</span>
-                <a href="/contact/" class="no-underline text-text-primary/80 hover:text-secondary">Contact</a>
-            </nav>
-
-            <div class="text-[7.5px] font-medium tracking-[0.08em] text-text-primary/80 uppercase">
-                © 2026 Mohamed Nasser M. N. Tous droits réservés.
+            <div class="border-t border-white/10">
+                <div class="page-shell flex flex-col items-center justify-between gap-3 !py-5 text-xs text-white/60 md:flex-row">
+                    <div>© 2026 Mohamed Nasser M. N. {{ t.rights }}</div>
+                    <div class="flex items-center gap-1">
+                        <span class="material-symbols-outlined mr-1 text-base">language</span>
+                        {% for code, label in languages %}
+                        <a href="/lang/{{ code }}/" title="{{ label }}" class="rounded-md px-2 py-1 font-semibold no-underline transition hover:text-white {% if code == lang %}bg-white/15 text-white{% else %}text-white/60{% endif %}">{{ code|upper }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
             </div>
         </div>
     </footer>
+    <script>
+        document.addEventListener('click', function (e) {
+            var d = document.getElementById('lang-menu');
+            if (d && !d.contains(e.target)) d.removeAttribute('open');
+        });
+    </script>
+    <script>
+    (function () {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+            });
+        }, { threshold: 0.12 }) : null;
+        document.querySelectorAll('.reveal').forEach(function (el) {
+            if (io) io.observe(el); else el.classList.add('is-visible');
+        });
+
+        document.querySelectorAll('[data-slider]').forEach(function (root) {
+            var INTERVAL = 5000;
+            var track = root.querySelector('[data-track]');
+            var n = track.children.length, i = 0, timer = null, dots = [];
+            var box = root.querySelector('[data-dots]');
+            function go(k) {
+                i = (k + n) % n;
+                track.style.transform = 'translateX(-' + (i * 100) + '%)';
+                dots.forEach(function (d, j) { d.classList.toggle('is-active', j === i); });
+            }
+            function stop() { if (timer) { clearInterval(timer); timer = null; } }
+            function start() {
+                stop();
+                if (n > 1) timer = setInterval(function () { go(i + 1); }, INTERVAL);
+            }
+            for (var k = 0; k < n; k++) (function (k) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'slider-dot';
+                b.setAttribute('aria-label', (root.getAttribute('data-goto') || 'Slide') + ' ' + (k + 1));
+                b.addEventListener('click', function () { go(k); start(); });
+                box.appendChild(b); dots.push(b);
+            })(k);
+            var prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
+            if (prev) prev.addEventListener('click', function () { go(i - 1); start(); });
+            if (next) next.addEventListener('click', function () { go(i + 1); start(); });
+
+            /* pause uniquement à la souris (un tap mobile ne doit jamais bloquer le défilement) */
+            root.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') stop(); });
+            root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') start(); });
+
+            /* balayage tactile : seulement si le geste est horizontal */
+            var x0 = null, y0 = null;
+            root.addEventListener('touchstart', function (e) {
+                x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; stop();
+            }, { passive: true });
+            root.addEventListener('touchend', function (e) {
+                if (x0 !== null) {
+                    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+                    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? i + 1 : i - 1);
+                }
+                x0 = null; y0 = null; start();
+            });
+            root.addEventListener('touchcancel', function () { x0 = null; y0 = null; start(); });
+
+            /* pas de défilement dans un onglet caché */
+            document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+
+            go(0); start();
+        });
+    })();
+    </script>
+<script>
+document.querySelectorAll('form[action*="/payer"]').forEach(function (f) {
+  var b = f.querySelector('[type=submit]'), t = b && b.textContent;
+  f.addEventListener('submit', function (e) {
+    if (f.dataset.sent) return e.preventDefault();
+    f.dataset.sent = '1';
+    if (b) { b.disabled = true; b.textContent = 'Redirection…'; }
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { delete f.dataset.sent; if (b) { b.disabled = false; b.textContent = t; } }
+  });
+});
+</script>
+{% include "immersive.html" %}
 </body>
 </html>
 

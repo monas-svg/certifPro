@@ -34,11 +34,11 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
 ]
-ROOT_URLCONF = "public.urls"
+ROOT_URLCONF = "urls"
 TEMPLATES = [{
     "BACKEND": "django.template.backends.django.DjangoTemplates",
     "DIRS": [BASE_DIR / "templates"], "APP_DIRS": True,
-    "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+    "OPTIONS": {"builtins": ["langtags"], "context_processors": ["django.template.context_processors.request", "langswitch.context"]},
 }]
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.postgresql",

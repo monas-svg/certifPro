@@ -1,3 +1,4 @@
+import logging
 from urllib.parse import quote
 
 import requests
@@ -5,10 +6,14 @@ from django.conf import settings
 from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect, render
 
+log = logging.getLogger(__name__)
+
 
 def _request_json(method, url, *, json_data=None, params=None):
     try:
         response = requests.request(method, url, json=json_data, params=params, timeout=10)
+        if response.status_code >= 400:
+            log.error("HTTP %s sur %s %s -> %s", response.status_code, method, url, response.text[:500])
         response.raise_for_status()
         return response.json()
     except requests.RequestException as exc:
@@ -81,7 +86,8 @@ def payer(request, slug):
                 "metier_slug": slug,
             },
         )
-    except RuntimeError:
+    except RuntimeError as exc:
+        log.exception("payer(%s) a échoué : %s", slug, exc)
         return HttpResponseBadRequest("Service de paiement indisponible")
 
     return redirect(paiement["checkout_url"])
@@ -143,3 +149,7 @@ def a_propos(request):
 
 def contact(request):
     return render(request, "contact.html")
+
+
+def partenaires(request):
+    return render(request, "partners.html")

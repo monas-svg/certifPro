@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block title %}Paiement — {{ metier.nom }}{% endblock %}
+{% extends "base.html" %}{% block title %}Paiement | {{ metier.nom }}{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-5xl space-y-5 py-4">
     <div class="flex items-center justify-between gap-3 rounded-2xl bg-surface-container-low p-3 text-sm text-text-muted">
@@ -56,14 +56,13 @@
                 <div class="soft-panel p-5 md:p-6">
                     <div class="mb-4 flex items-center gap-2">
                         <span class="material-symbols-outlined text-2xl text-secondary">lock</span>
-                        <h2 class="text-xl font-extrabold text-text-primary">Paiement sécurisé</h2>
+                        <h2 class="text-xl font-extrabold text-text-primary">{{ t.pay_title }}</h2>
                     </div>
-                    <p class="text-sm text-text-muted">Vous choisirez votre moyen de paiement sur la page sécurisée de notre partenaire KPay, à l'étape suivante.</p>
-                    <ul class="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-text-primary">
-                        <li class="rounded-full bg-surface-slate px-3 py-1.5">MTN Mobile Money</li>
-                        <li class="rounded-full bg-surface-slate px-3 py-1.5">Orange Money</li>
-                        <li class="rounded-full bg-surface-slate px-3 py-1.5">Carte Visa / Mastercard</li>
-                    </ul>
+                    <p class="text-sm text-text-muted">{{ t.pay_text }}</p>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        {% include "payment_badges.html" with cls="h-9 w-auto rounded-lg border border-slate-200" %}
+                        <span class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-surface-slate px-3 text-sm font-semibold text-text-primary"><span class="material-symbols-outlined text-base">credit_card</span>{{ t.pay_card }}</span>
+                    </div>
                 </div>
 
                 <div class="soft-panel p-5">
@@ -90,9 +89,9 @@
                 <span class="rounded-full bg-solar-amber-light px-2 py-1 text-[11px] font-bold text-solar-amber">Prêt à l'emploi</span>
             </div>
 
-            <div class="mt-4 rounded-xl bg-surface-slate p-3 text-sm text-text-primary">
-                7 formations certifiantes + 3 certifications officielles
-            </div>
+            {% if metier.competences|length %}<div class="mt-4 rounded-xl bg-surface-slate p-3 text-sm text-text-primary">
+                {{ metier.competences|length }} {{ t.skills_label }}
+            </div>{% endif %}
 
             <div class="mt-5 flex items-end justify-between gap-3">
                 <div>
@@ -106,11 +105,15 @@
             </div>
 
             <div class="mt-6 space-y-3">
-                {% for r in metier.ressources|slice:':3' %}
-                    <div class="rounded-xl bg-surface-slate p-3 text-sm text-text-primary">
-                        <div class="font-bold">{{ r.titre }}</div>
+                {% for c in metier.competences|slice:':6' %}
+                    <div class="flex items-center gap-3 rounded-xl bg-surface-slate p-3 text-sm text-text-primary">
+                        <span class="material-symbols-outlined text-base text-on-tertiary-container">check_circle</span>
+                        <div class="font-bold">{% comp_label c.libelle %}</div>
                     </div>
                 {% endfor %}
+                {% with total=metier.competences|length %}{% if total > 6 %}
+                    <div class="px-1 text-sm font-semibold text-text-muted">+ {{ total|add:"-6" }} {{ t.skills_more }}</div>
+                {% endif %}{% endwith %}
             </div>
         </aside>
     </div>

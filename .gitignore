@@ -10,3 +10,11 @@ pgdata/
 docker-compose.yml.bak
 .env.kpay
 .env.sebpay
+
+# ajouts 2026-12-16
+.env.*
+!.env.example
+*.bak*
+*.pem
+*.key
+*.tgz

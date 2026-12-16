@@ -1,3 +1,4 @@
+import time
 """Intégration SebPay (checkout hébergé v2) : session, lecture, webhook signé."""
 import hashlib
 import hmac
@@ -59,15 +60,22 @@ class SebPayProvider:
         if not public or not secret:
             raise SebPayError("clés SebPay non configurées")
         headers = {"X-Public-Key": public, "X-Secret-Key": secret, "Accept": "application/json"}
-        try:
-            r = requests.request(method, f"{self._base_url()}{path}",
-                                 headers=headers, timeout=timeout, **kwargs)
-        except requests.RequestException as exc:
-            raise SebPayError(f"SebPay injoignable : {exc}") from exc
-        try:
-            data = r.json()
-        except ValueError:
-            data = {}
+        for attempt in range(3):  # 3 essais max : site-public coupe à 10 s
+            try:
+                r = requests.request(method, f"{self._base_url()}{path}",
+                                     headers=headers, timeout=timeout, **kwargs)
+            except requests.RequestException as exc:
+                raise SebPayError(f"SebPay injoignable : {exc}") from exc
+            try:
+                data = r.json()
+            except ValueError:
+                data = {}
+            err = data.get("errors") if isinstance(data, dict) else None
+            if (r.status_code == 409 and isinstance(err, dict)
+                    and err.get("code") == "REQUEST_IN_PROGRESS" and attempt < 2):
+                time.sleep(min(float(err.get("retry_after") or 2), 3))
+                continue
+            break
         if r.status_code >= 400:
             raise SebPayError(f"SebPay a répondu {r.status_code} : {str(data)[:300]}")
         return data
